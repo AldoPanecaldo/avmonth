@@ -1,19 +1,208 @@
-<!-- Simple HTML empty page, with css style in styles.css, script in script.js, for display on iPhone Safari, language is italian -->
-<!DOCTYPE html>
+<!doctype html>
+<html lang="it">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>1 Month A+V</title>
-    <link rel="stylesheet" href="styles.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#102b24">
+  <meta name="description" content="Advent A♥V 2026, otto piccoli momenti da scoprire dal 18 al 25 dicembre.">
+  <title>Advent A♥V 2026</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
 </head>
 <body>
-    <div id="main">
-        <div id="imagesContainer"></div>
-        <div id="imageCover"></div>
-        <div id="forward"></div>
-        <div id="back">BACK</div>
-        <div id="step"></div>
-    </div>
-    <script src="script.js"></script>
+  <div class="ambient ambient--one" aria-hidden="true"></div>
+  <div class="ambient ambient--two" aria-hidden="true"></div>
+  <div class="snow-layer" aria-hidden="true"></div>
+
+  <main class="app-shell">
+    <header class="hero">
+      <div class="hero-topline">
+        <span class="hero-line"></span>
+        <span>UN NATALE DA SCOPRIRE</span>
+        <span class="hero-line"></span>
+      </div>
+
+      <p class="hero-date">18<span>✦</span>25 DICEMBRE 2026</p>
+      <h1>Advent A<span class="heart">♥</span>V <span class="year">2026</span></h1>
+      <p class="hero-subtitle">Otto giorni, otto regali.<br>Una sorpresa alla volta.</p>
+      <div class="hero-flourish" aria-hidden="true"><span>✧</span><i></i><span>✧</span></div>
+    </header>
+
+    <section class="calendar-panel" aria-labelledby="calendar-heading">
+      <div class="calendar-heading-row">
+        <div>
+          <p class="section-kicker">I TUOI REGALI, DAL PIU' PICCOLO AL PIU' GRANDE</p>
+          <h2 id="calendar-heading">Il tuo calendario dell'avvento</h2>
+        </div>
+        <div class="progress-counter" aria-live="polite">
+          <span class="progress-number" id="progressValue">0/8</span>
+          <span class="progress-caption">scoperte</span>
+        </div>
+      </div>
+
+      <div class="progress-track" aria-hidden="true">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+
+      <div class="calendar-grid" id="calendarGrid" aria-label="Calendario dell'avvento dal 18 al 25 dicembre">
+        <div class="loading-state">Sto preparando le tue sorprese…</div>
+      </div>
+
+      <p class="calendar-footnote"><span aria-hidden="true">✦</span> Al risveglio, ogni mattina, scopri la tua prossima sorpresa.</p>
+    </section>
+
+    <footer class="page-footer">
+      <span class="footer-star" aria-hidden="true">✷</span>
+      <p>Con amore dal tuo amore.</p>
+      <span class="footer-star" aria-hidden="true">✷</span>
+    </footer>
+  </main>
+
+  <button class="debug-access" id="openDebugButton" type="button" hidden aria-label="Apri il pannello debug">
+    <span class="debug-dot"></span> DEBUG
+  </button>
+
+  <!-- Finestra della carta: il contenuto personalizzato viene inserito da app.js. -->
+  <div class="modal-backdrop" id="cardModal" hidden aria-hidden="true">
+    <section class="modal-dialog card-dialog" role="dialog" aria-modal="true" aria-labelledby="modalDate" aria-describedby="modalHint">
+      <button class="icon-button modal-close" id="closeCardButton" type="button" aria-label="Chiudi la carta">×</button>
+      <div class="modal-heading">
+        <p class="modal-kicker">SORPRESA DEL GIORNO</p>
+        <h2 id="modalDate">18 dicembre 2026</h2>
+        <p class="modal-hint" id="modalHint">Tocca la carta per scoprire la sorpresa.</p>
+      </div>
+
+      <div class="card-stage" id="cardStage">
+        <div class="card-tilt" id="cardTilt">
+          <div class="card-flip" id="cardFlip" role="button" tabindex="0" aria-label="Tocca per aprire la carta">
+            <span class="card-face card-front" aria-hidden="true">
+              <span class="card-front-border"></span>
+              <span class="card-front-sparkle sparkle-a">✧</span>
+              <span class="card-front-sparkle sparkle-b">✦</span>
+              <span class="card-front-sparkle sparkle-c">·</span>
+              <span class="card-seal">♥</span>
+              <span class="card-front-overline">ADVENT A♥V · 2026</span>
+              <span class="card-front-title">Una sorpresa<br>ti aspetta.</span>
+              <span class="card-front-date" id="cardFrontDate">18 DICEMBRE</span>
+              <span class="card-front-action"><span>TOCCA PER APRIRE</span><b>↗</b></span>
+            </span>
+            <span class="card-face card-back">
+              <span class="card-back-border"></span>
+              <span class="card-back-glow" aria-hidden="true"></span>
+              <div class="card-content-mount" id="cardContentMount"></div>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <p class="modal-bottom-note" id="modalBottomNote"></p>
+    </section>
+  </div>
+
+  <!-- Pannello visibile soltanto quando debug.enabled è true in config.json. -->
+  <div class="modal-backdrop debug-backdrop" id="debugModal" hidden aria-hidden="true">
+    <section class="modal-dialog debug-dialog" role="dialog" aria-modal="true" aria-labelledby="debugTitle">
+      <button class="icon-button modal-close" id="closeDebugButton" type="button" aria-label="Chiudi il pannello debug">×</button>
+      <p class="modal-kicker">STRUMENTI SVILUPPATORE</p>
+      <h2 id="debugTitle">Pannello debug</h2>
+      <p class="debug-description">Lo stato viene salvato in questo browser. Lo sblocco manuale di debug ignora le date e le flag dei singoli giorni.</p>
+      <div class="debug-actions">
+        <button class="debug-primary" id="unlockAllButton" type="button">✦ Sblocca tutte le carte</button>
+        <button class="debug-secondary" id="resetProgressButton" type="button">Resetta tutti i progressi</button>
+      </div>
+      <div class="debug-list-heading"><span>STATO DELLE CARTE</span><span id="debugStorageLabel">LOCAL STORAGE</span></div>
+      <div class="debug-day-list" id="debugDayList"></div>
+      <p class="debug-footnote" id="debugFootnote">Le modifiche restano salvate su questo dispositivo.</p>
+    </section>
+  </div>
+
+  <!--
+    PERSONALIZZA QUI LE CARTE:
+    ogni template contiene HTML indipendente. Puoi sostituire tutto il suo contenuto
+    con il tuo markup, mantenendo l'id del template corrispondente al giorno.
+    Per applicare stili specifici usa le classi custom-card--18, custom-card--19, ecc.
+  -->
+  <template id="card-template-2026-12-18">
+    <article class="custom-card custom-card--18">
+      <p class="custom-eyebrow">VENERDÌ 18 · PRIMA SORPRESA</p>
+      <div class="custom-art custom-art--18" aria-hidden="true"><span>✧</span><b>18</b><i>✦</i></div>
+      <h3>IL CALENDARIO</h3>
+      <p>La prima sorpresa è questo calendario.</p>
+      <p>Una cosetta stupida<br/>ma fatta con amore.</p>
+      <p>E' la prima sorpresa per te<br/>a 5 mesi dal primo giorno di noi.</p>
+      <p>Sero ti piaccia.</p>
+      <p>E spero ti piaceranno<br/>anche le altre sorprese.</p>
+      <p>Che saranno regali veri e propri.</p>
+      <p>Alcuni te li aspetti già, altri no.</p>
+      <p>Ne scoprirai uno al giorno.</p>
+      <p>Fino al giorno di Natale.</p>
+      <p>Valerio</p>
+    </article>
+  </template>
+
+  <template id="card-template-2026-12-19">
+    <article class="custom-card custom-card--19">
+      <p class="custom-eyebrow">SABATO 19 · SECONDA SORPRESA</p>
+      <div class="custom-art custom-art--19" aria-hidden="true"><span>❄</span><b>19</b><i>✧</i></div>
+      <h3>Un piccolo desiderio</h3>
+      <p>Inserisci qui il contenuto HTML della seconda carta.</p>
+    </article>
+  </template>
+
+  <template id="card-template-2026-12-20">
+    <article class="custom-card custom-card--20">
+      <p class="custom-eyebrow">DOMENICA 20 · TERZA SORPRESA</p>
+      <div class="custom-art custom-art--20" aria-hidden="true"><span>✺</span><b>20</b><i>✦</i></div>
+      <h3>Un momento da ricordare</h3>
+      <p>Inserisci qui il contenuto HTML della terza carta.</p>
+    </article>
+  </template>
+
+  <template id="card-template-2026-12-21">
+    <article class="custom-card custom-card--21">
+      <p class="custom-eyebrow">LUNEDÌ 21 · QUARTA SORPRESA</p>
+      <div class="custom-art custom-art--21" aria-hidden="true"><span>♡</span><b>21</b><i>✧</i></div>
+      <h3>Una cosa speciale</h3>
+      <p>Inserisci qui il contenuto HTML della quarta carta.</p>
+    </article>
+  </template>
+
+  <template id="card-template-2026-12-22">
+    <article class="custom-card custom-card--22">
+      <p class="custom-eyebrow">MARTEDÌ 22 · QUINTA SORPRESA</p>
+      <div class="custom-art custom-art--22" aria-hidden="true"><span>✷</span><b>22</b><i>❋</i></div>
+      <h3>Una sorpresa inaspettata</h3>
+      <p>Inserisci qui il contenuto HTML della quinta carta.</p>
+    </article>
+  </template>
+
+  <template id="card-template-2026-12-23">
+    <article class="custom-card custom-card--23">
+      <p class="custom-eyebrow">MERCOLEDÌ 23 · SESTA SORPRESA</p>
+      <div class="custom-art custom-art--23" aria-hidden="true"><span>☼</span><b>23</b><i>✦</i></div>
+      <h3>Un pizzico di magia</h3>
+      <p>Inserisci qui il contenuto HTML della sesta carta.</p>
+    </article>
+  </template>
+
+  <template id="card-template-2026-12-24">
+    <article class="custom-card custom-card--24">
+      <p class="custom-eyebrow">GIOVEDÌ 24 · SETTIMA SORPRESA</p>
+      <div class="custom-art custom-art--24" aria-hidden="true"><span>★</span><b>24</b><i>✧</i></div>
+      <h3>La vigilia è arrivata</h3>
+      <p>Inserisci qui il contenuto HTML della settima carta.</p>
+    </article>
+  </template>
+
+  <template id="card-template-2026-12-25">
+    <article class="custom-card custom-card--25">
+      <p class="custom-eyebrow">VENERDÌ 25 · ULTIMA SORPRESA</p>
+      <div class="custom-art custom-art--25" aria-hidden="true"><span>❄</span><b>25</b><i>♥</i></div>
+      <h3>Buon Natale</h3>
+      <p>Inserisci qui il contenuto HTML dell'ultima carta.</p>
+    </article>
+  </template>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </body>
 </html>
